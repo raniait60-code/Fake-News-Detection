@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fake News Detector</title>
+<style>
+:root{--bg:#0a0b26;--panel:#14153a;--line:#2b2d63;--txt:#eef0ff;--mut:#a9aedb;--real:#2ecc8f;--fake:#ff4d73;--pur:#7c4dff;--blu:#3b82f6}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font-family:Segoe UI,Tahoma,Arial,sans-serif;background:radial-gradient(circle at 70% 0,#1b1b5a,var(--bg) 60%);color:var(--txt);display:flex;min-height:100vh}
+aside{width:265px;padding:28px 16px;background:linear-gradient(#171650,#0c0d2e);border-inline-end:1px solid var(--line);text-align:center;display:flex;flex-direction:column}
+.logo{font-size:64px}aside h2{margin:8px 0 6px;font-size:26px}aside small{color:var(--mut)}
+hr{border:0;height:2px;width:70px;background:var(--pur);margin:16px auto 24px}
+nav a{display:flex;gap:14px;align-items:center;padding:14px 18px;margin-bottom:8px;border-radius:12px;cursor:pointer}
+nav a.active{background:#5b3fd6}.tag{margin-top:auto;font-style:italic;color:#c9c5ff}
+main{flex:1;padding:18px 28px;max-width:1300px}
+.top{display:flex;justify-content:flex-end}
+.top button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:22px;padding:9px 18px;cursor:pointer;font-weight:600}
+.hero{display:flex;justify-content:space-between;align-items:center;margin:6px 0 22px}
+h1{font-size:50px}h1 span{background:linear-gradient(90deg,#a46bff,#3bb5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#d6d9ff;margin-top:12px;max-width:520px;line-height:1.6}
+.art{font-size:80px;filter:drop-shadow(0 0 24px #3b82f6)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin-bottom:20px}
+.row{display:flex;gap:20px}.row>.card{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{font-size:19px;margin-bottom:14px}
+textarea{width:100%;height:120px;background:#0e0f2e;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:14px;resize:none;font:inherit}
+.count{text-align:end;color:var(--mut);font-size:13px;margin:-26px 12px 10px;position:relative}
+.go{width:100%;padding:14px;border:0;border-radius:10px;font-size:17px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--pur),var(--blu));margin-top:6px}
+.result{text-align:center;border-color:var(--real);box-shadow:0 0 22px #2ecc8f33}
+.result.fake{border-color:var(--fake);box-shadow:0 0 22px #ff4d7333}
+.stamp{display:inline-block;margin:14px 0;padding:8px 22px;border:4px solid var(--real);color:var(--real);font-size:30px;font-weight:800;transform:rotate(-4deg);border-radius:6px}
+.fake .stamp{border-color:var(--fake);color:var(--fake)}
+.msg{background:#ffffff14;border-radius:10px;padding:12px;margin-top:10px}
+.msg a{color:#8ab4ff}
+.donut{display:flex;align-items:center;gap:26px}
+.ring{width:120px;height:120px;border-radius:50%;background:#444;-webkit-mask:radial-gradient(circle,transparent 46%,#000 47%);mask:radial-gradient(circle,transparent 46%,#000 47%)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:8px}
+.leg div{margin:8px 0;display:flex;justify-content:space-between;gap:24px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{background:#24266a;border:1px solid var(--line);padding:9px 16px;border-radius:20px;font-size:14px}
+.item{display:flex;justify-content:space-between;margin:12px 0;color:#dfe2ff}
+.mut{color:var(--mut)}
+.steps div{margin-top:10px;font-size:13px;line-height:1.6;color:var(--mut);word-break:break-word}.steps b{color:var(--txt)}
+@media(max-width:900px){body{flex-direction:column}aside{width:100%}.grid,.row,.hero{display:block}}
+</style></head>
+<body>
+<aside>
+  <div class="logo">🧠</div><h2 data-i18n="app_name"></h2><small data-i18n="powered"></small><hr>
+  <nav>
+    <a data-view="home" class="active">🏠 <b data-i18n="home"></b></a>
+    <a data-view="about">ℹ️ <b data-i18n="about"></b></a>
+    <a data-view="statistics">📊 <b data-i18n="statistics"></b></a>
+    <a data-view="history">🕘 <b data-i18n="history"></b></a>
+  </nav>
+  <p class="tag" data-i18n="tagline"></p>
+</aside>
+<main>
+  <div class="top"><button id="langBtn">AR / EN</button></div>
+  <section class="hero">
+    <div><h1><b data-i18n="title_a"></b><span data-i18n="title_b"></span></h1><p data-i18n="subtitle"></p></div>
+    <div class="art">📰🔍🛡️</div>
+  </section>
+  <div class="grid" data-views="home">
+    <div class="card"><h3>📝 <span data-i18n="enter_text"></span></h3>
+      <textarea id="news" maxlength="1000"></textarea><div class="count"><span id="counter">0</span> / 1000</div>
+      <button class="go" id="checkBtn">🔍 <span data-i18n="check"></span></button></div>
+    <div class="card result" id="result"></div>
+  </div>
+  <div class="row">
+    <div class="card" data-views="home,statistics"><h3>📊 <span data-i18n="statistics"></span></h3>
+      <div class="donut"><div class="ring" id="ring"></div><div class="leg">
+        <div><span><i class="dot" style="background:var(--real)"></i><span data-i18n="real_news"></span></span><b id="realPct">0%</b></div>
+        <div><span><i class="dot" style="background:var(--fake)"></i><span data-i18n="fake_news"></span></span><b id="fakePct">0%</b></div>
+      </div></div></div>
+    <div class="card" data-views="home,about"><h3>⚙️ <span data-i18n="techniques"></span></h3><div class="chips">
+      <span data-i18n="tokenization"></span><span data-i18n="stop_words"></span><span data-i18n="stemming"></span>
+      <span>TF-IDF</span><span data-i18n="classification"></span><span data-i18n="semantic"></span></div>
+      <div id="steps" class="steps"></div></div>
+    <div class="card" data-views="home,history"><h3>🕘 <span data-i18n="recent"></span></h3><div id="recent"></div></div>
+  </div>
+</main>
+<script>
+const I18N = {
+  en: {app_name:"Fake News Detector",powered:"Powered by NLP",home:"Home",about:"About",statistics:"Statistics",history:"History",
+    tagline:"Think Before You Share",title_a:"Fake News ",title_b:"Detection",
+    subtitle:"Let AI help you identify misleading and fake news using the power of Natural Language Processing (NLP).",
+    enter_text:"Enter News Text",placeholder:"Paste the news article or write the text here...",check:"Check for Fake News",
+    result:"Result",waiting:"Waiting for analysis...",real:"REAL NEWS",fake:"FAKE NEWS",confidence:"Confidence",
+    msg_real:"This article appears to be real and reliable.",msg_fake:"This article appears to be misleading or fake.",
+    found_in:"Found in",not_found:"Could not be verified in Roya or Sarayanews.",
+    s_tokens:"Tokens",s_filtered:"After stop words",s_stems:"After stemming",s_method:"Source matching",
+    m_semantic:"semantic (embeddings)",m_tfidf:"lexical (TF-IDF)",
+    real_news:"Real News",fake_news:"Fake News",techniques:"Key NLP Techniques",recent:"Recent Checks",
+    tokenization:"Tokenization",stop_words:"Stop Words",stemming:"Stemming",classification:"Text Classification",
+    semantic:"Semantic Analysis",just_now:"just now",min_ago:"{n} min ago",no_data:"No checks yet",loading:"Analyzing...",error:"Something went wrong. Check the server window for the error."},
+  ar: {app_name:"كاشف الأخبار الكاذبة",powered:"مدعوم بمعالجة اللغة الطبيعية",home:"الرئيسية",about:"حول",statistics:"الإحصائيات",history:"السجل",
+    tagline:"فكّر قبل أن تشارك",title_a:"كشف ",title_b:"الأخبار الكاذبة",
+    subtitle:"دع الذكاء الاصطناعي يساعدك في اكتشاف الأخبار المضللة والكاذبة باستخدام معالجة اللغة الطبيعية (NLP).",
+    enter_text:"أدخل نص الخبر",placeholder:"الصق المقال الإخباري أو اكتب النص هنا...",check:"افحص الأخبار الكاذبة",
+    result:"النتيجة",waiting:"بانتظار التحليل...",real:"خبر حقيقي",fake:"خبر كاذب",confidence:"نسبة الثقة",
+    msg_real:"يبدو أن هذا المقال حقيقي وموثوق.",msg_fake:"يبدو أن هذا المقال مضلل أو كاذب.",
+    found_in:"موجود في",not_found:"لم يتم التحقق منه في رؤيا أو سرايا.",
+    s_tokens:"التقطيع",s_filtered:"بعد حذف الكلمات الشائعة",s_stems:"بعد التجذير",s_method:"المطابقة مع المصادر",
+    m_semantic:"دلالية (Embeddings)",m_tfidf:"لفظية (TF-IDF)",
+    real_news:"أخبار حقيقية",fake_news:"أخبار كاذبة",techniques:"تقنيات NLP الأساسية",recent:"آخر الفحوصات",
+    tokenization:"التقطيع",stop_words:"الكلمات الشائعة",stemming:"التجذير",classification:"تصنيف النصوص",
+    semantic:"التحليل الدلالي",just_now:"الآن",min_ago:"منذ {n} دقيقة",no_data:"لا توجد فحوصات بعد",loading:"جارٍ التحليل...",error:"صار خطأ. شوف نافذة السيرفر لتعرف السبب."}
+};
+let lang = "en", state = {history: [], fake: 0, total: 0}, last = null, busy = false, err = false;
+const $ = id => document.getElementById(id), t = k => I18N[lang][k];
+const $$ = (s, f) => document.querySelectorAll(s).forEach(f);
+
+function renderResult() {
+  const fake = last?.label === "fake";
+  $("result").className = "card result" + (fake ? " fake" : "");
+  const head = `<h3>${fake ? "⚠️" : "✅"} ${t("result")}</h3>`;
+  if (busy || !last) return $("result").innerHTML = head + `<p class="mut">${t(busy ? "loading" : err ? "error" : "waiting")}</p>`;
+  const src = last.source ? `<br>${t("found_in")} <a href="${last.source.link}" target="_blank">${last.source.name}</a>`
+                          : (fake ? `<br>${t("not_found")}` : "");
+  $("result").innerHTML = head + `<div class="stamp">${t(last.label)}</div><p>${t("confidence")}: ${last.confidence}%</p>
+    <div class="msg">${t("msg_" + last.label)}${src}</div>`;
+}
+function renderSteps() {
+  const s = last?.steps;
+  $("steps").innerHTML = !s ? "" : ["tokens", "filtered", "stems"].map(k =>
+    `<div><b>${t("s_" + k)} (${s[k].length}):</b> ${s[k].join(" · ")}</div>`).join("") +
+    (last.method ? `<div><b>${t("s_method")}:</b> ${t("m_" + last.method)}</div>` : "");
+}
+function renderStats() {
+  const fakePct = state.total ? Math.round(state.fake / state.total * 100) : 0;
+  $("fakePct").textContent = fakePct + "%";
+  $("realPct").textContent = (state.total ? 100 - fakePct : 0) + "%";
+  $("ring").style.background = state.total ? `conic-gradient(var(--fake) 0 ${fakePct}%, var(--real) 0)` : "#444";
+}
+function renderRecent() {
+  const ago = ts => { const m = Math.floor((Date.now() / 1000 - ts) / 60); return m < 1 ? t("just_now") : t("min_ago").replace("{n}", m); };
+  $("recent").innerHTML = state.history.slice(0, 6).map(i =>
+    `<div class="item"><span>${i.label === "fake" ? "⚠️" : "✅"} ${t(i.label + "_news")}</span><span class="mut">${ago(i.time)}</span></div>`
+  ).join("") || `<p class="mut">${t("no_data")}</p>`;
+}
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $$("[data-i18n]", el => el.textContent = t(el.dataset.i18n));
+  $("news").placeholder = t("placeholder");
+  renderResult(); renderRecent(); renderSteps();
+}
+function setView(view) {
+  $$("nav a", a => a.classList.toggle("active", a.dataset.view === view));
+  $$("[data-views]", el => el.hidden = !el.dataset.views.split(",").includes(view));
+}
+async function loadState() {
+  state = await (await fetch("/api/state")).json();
+  renderStats(); renderRecent();
+}
+async function checkNews() {
+  const text = $("news").value.trim();
+  if (!text || busy) return;
+  busy = true; err = false; renderResult();
+  try {
+    const res = await fetch("/api/check", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text}), signal: AbortSignal.timeout(30000)});
+    if (!res.ok) throw new Error(res.status);
+    last = await res.json();
+  } catch (e) { last = null; err = true; }
+  busy = false;
+  renderResult(); renderSteps(); loadState().catch(() => {});
+}
+$("checkBtn").onclick = checkNews;
+$("news").oninput = () => $("counter").textContent = $("news").value.length;
+$("langBtn").onclick = () => { lang = lang === "en" ? "ar" : "en"; applyLanguage(); };
+$$("nav a", a => a.onclick = () => setView(a.dataset.view));
+applyLanguage(); loadState(); setInterval(renderRecent, 30000);
+</script></body></html>
